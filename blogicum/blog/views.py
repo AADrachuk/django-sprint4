@@ -27,7 +27,7 @@ def get_queryset(queryset=None):
         is_published=True,
         pub_date__lte=timezone.now(),
         category__is_published=True,
-    )
+    ).order_by('-pub_date')
 
 
 def index(request):
@@ -101,7 +101,7 @@ def profile(request, username):
         # отложенные и снятые с публикации видит только автор
         posts = posts.filter(is_published=True, pub_date__lte=timezone.now())
     posts = (posts.select_related('category', 'location', 'author')
-             .prefetch_related('comments')
+             .annotate(comment_count=Count('comments'))
              .order_by('-pub_date'))
     paginator = Paginator(posts, MAIN_PAGE_POSTS_LIMIT)
     page_number = request.GET.get('page', 1)
