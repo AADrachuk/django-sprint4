@@ -2,6 +2,7 @@
 from django.contrib.auth.decorators import login_required  # type: ignore
 from django.contrib.auth.models import User  # type: ignore
 from django.core.paginator import Paginator  # type: ignore
+from django.db.models import Count  # type: ignore
 from django.http import Http404  # type: ignore
 from django.shortcuts import (  # type: ignore
     get_object_or_404,  # type: ignore
@@ -21,7 +22,8 @@ def get_queryset(queryset=None):
         'category',
         'location',
         'author'
-    ).filter(
+    ).annotate(comment_count=Count('comments')
+               ).filter(
         is_published=True,
         pub_date__lte=timezone.now(),
         category__is_published=True,
