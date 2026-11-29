@@ -2,6 +2,7 @@
 from django.contrib.auth.decorators import login_required  # type: ignore
 from django.contrib.auth.models import User  # type: ignore
 from django.core.paginator import Paginator  # type: ignore
+from django.http import Http404  # type: ignore
 from django.shortcuts import (  # type: ignore
     get_object_or_404,  # type: ignore
     redirect,  # type: ignore
@@ -39,7 +40,17 @@ def index(request):
 
 def post_detail(request, post_id):
     """Функция-обработчик с конкретным постом."""
-    post = get_object_or_404(get_queryset(), pk=post_id)
+    post = get_object_or_404(
+        Post.objects.select_related('category', 'location', 'author'),
+        pk=post_id,
+    )
+    is_author = request.user == post.author
+    if not is_author and (
+        not post.is_published
+        or post.pub_date > timezone.now()
+        or not post.category.is_published
+    ):
+        raise Http404('Пост не найден')
     comments = post.comments.select_related('author')
     form = CommentForm(request.POST or None)
     context = {
