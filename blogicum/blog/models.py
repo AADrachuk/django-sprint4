@@ -1,9 +1,9 @@
 """Модели приложения Блог."""
+from blog.constants import COMMENTS_CHAR_LIMIT
 from django.conf import settings  # type: ignore
 from django.db import models  # type: ignore
+from django.urls import reverse  # type: ignore
 from django.utils import timezone  # type: ignore
-
-from blog.constants import COMMENTS_CHAR_LIMIT
 
 
 class PostAbstractModel(models.Model):
@@ -117,9 +117,9 @@ class Post(PostAbstractModel):
         ordering = ['-pub_date']
         default_related_name = 'posts'
 
-    def __str__(self):
-        """Возвращает строкой название публикации."""
-        return self.title
+    def get_absolute_url(self):
+        """Возвращает канонический URL публикации."""
+        return reverse('blog:post_detail', kwargs={'post_id': self.id})
 
 
 class Comment(models.Model):
@@ -144,7 +144,13 @@ class Comment(models.Model):
     )
 
     class Meta:
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
         ordering = ('created',)
 
     def __str__(self):
-        return self.text[:COMMENTS_CHAR_LIMIT]
+        """Возвращает краткое представление комментария."""
+        return (
+            f'Комментарий автора {self.author} '
+            f'к посту "{self.post}": {self.text[:COMMENTS_CHAR_LIMIT]}'
+        )

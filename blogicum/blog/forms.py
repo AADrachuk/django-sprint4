@@ -1,11 +1,9 @@
 """Формы приложения blog."""
+from blog.models import Comment, Post  # type: ignore
 from django import forms  # type: ignore
-from django.contrib.auth.forms import (  # type: ignore
-    UserCreationForm,  # type: ignore
-    UserChangeForm,  # type: ignore
-)
+from django.contrib.auth.forms import UserChangeForm  # type: ignore
+from django.contrib.auth.forms import UserCreationForm  # type: ignore
 from django.contrib.auth.models import User  # type: ignore
-from blog.models import Post, Comment  # type: ignore
 
 
 class RegistrationForm(UserCreationForm):
@@ -31,16 +29,12 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = (
-            'title',
-            'text',
-            'image',
-            'pub_date',
-            'category',
-            'location',
-        )
+        exclude = ('author',)
         widgets = {
-            'pub_date': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+            'pub_date': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'},
+                format='%Y-%m-%dT%H:%M',
+            ),
         }
 
 
@@ -50,3 +44,12 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ('text',)
+        widgets = {
+            'text': forms.Textarea(
+                attrs={
+                    'class': 'form-control',
+                    'rows': 4,
+                    'placeholder': 'Оставить комментарий...',
+                }
+            ),
+        }
