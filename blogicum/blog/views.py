@@ -3,12 +3,15 @@ from blog.forms import CommentForm, PostForm, RegistrationForm, UserProfileForm
 from blog.models import Category, Comment, Post
 from blog.service import get_page_obj, get_queryset
 from django.contrib.auth.decorators import login_required  # type: ignore
-from django.contrib.auth.models import User  # type: ignore
+from django.contrib.auth import get_user_model  # type: ignore
 from django.http import Http404  # type: ignore
 from django.shortcuts import get_object_or_404  # type: ignore
 from django.shortcuts import redirect  # type: ignore
 from django.shortcuts import render  # type: ignore
 from django.utils import timezone  # type: ignore
+
+
+User = get_user_model()
 
 
 def index(request):
@@ -70,7 +73,7 @@ def profile(request, username):
     profile = get_object_or_404(User, username=username)
     posts = get_queryset(
         profile.posts.all(),
-        filter_published=(request.user == profile),
+        filter_published=(request.user != profile),
     )
     page_obj = get_page_obj(posts, request)
     context = {
@@ -143,10 +146,12 @@ def delete_post(request, post_id):
 def add_comment(request, post_id):
     """Добавление комментария. Доступно авторизованным пользователям."""
     post = get_object_or_404(
-        Post,
+        get_queryset().filter(
+            is_published=True,
+            pub_date__lte=timezone.now(),
+            category__is_published=True,
+        ),
         pk=post_id,
-        is_published=True,
-        pub_date__lte=timezone.now(),
     )
     form = CommentForm(request.POST or None)
     if form.is_valid():
