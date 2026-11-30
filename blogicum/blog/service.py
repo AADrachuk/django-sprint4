@@ -6,17 +6,21 @@ from django.db.models import Count  # type: ignore
 from django.utils import timezone  # type: ignore
 
 
-def get_queryset(queryset=None):
+def get_queryset(queryset=None, *, filter_published=True, with_comments=True):
     """Формирование queryset опубликованных постов с фильтрами."""
-    return (queryset or Post.objects).select_related(
+    queryset = queryset or Post.objects
+    if filter_published:
+        queryset = queryset.filter(
+            is_published=True,
+            pub_date__lte=timezone.now(),
+            category__is_published=True,
+        )
+    if with_comments:
+        queryset = queryset.annotate(comment_count=Count('comments'))
+    return queryset.select_related(
         'category',
         'location',
-        'author'
-    ).annotate(comment_count=Count('comments')
-               ).filter(
-        is_published=True,
-        pub_date__lte=timezone.now(),
-        category__is_published=True,
+        'author',
     ).order_by('-pub_date')
 
 
