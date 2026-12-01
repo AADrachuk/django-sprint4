@@ -1,15 +1,16 @@
 """Функция-обработчики для приложения blog."""
-from blog.forms import CommentForm, PostForm, RegistrationForm, UserProfileForm
-from blog.models import Category, Comment, Post
-from blog.service import get_page_obj, get_queryset
-from django.contrib.auth.decorators import login_required  # type: ignore
 from django.contrib.auth import get_user_model  # type: ignore
+from django.contrib.auth.decorators import login_required  # type: ignore
 from django.http import Http404  # type: ignore
 from django.shortcuts import get_object_or_404  # type: ignore
 from django.shortcuts import redirect  # type: ignore
 from django.shortcuts import render  # type: ignore
 from django.utils import timezone  # type: ignore
 
+
+from blog.forms import CommentForm, PostForm, RegistrationForm, UserProfileForm
+from blog.models import Category, Comment, Post
+from blog.service import get_page_obj, get_queryset
 
 User = get_user_model()
 
@@ -60,12 +61,15 @@ def category_posts(request, category_slug):
 
 def register(request):
     """Регистрация нового пользователя."""
-    template = 'registration/registration_form.html'
     form = RegistrationForm(request.POST or None)
     if form.is_valid():
         form.save()
         return redirect('login')
-    return render(request, template, {'form': form})
+    return render(
+        request,
+        'registration/registration_form.html',
+        {'form': form}
+    )
 
 
 def profile(request, username):
@@ -135,10 +139,11 @@ def delete_post(request, post_id):
     if request.method == 'POST':
         post.delete()
         return redirect('blog:profile', request.user.username)
+    form = PostForm(instance=post)
     return render(
         request,
         'blog/detail.html',
-        {'post': post, 'confirm_delete': True}
+        {'post': post, 'form': form, 'confirm_delete': True}
     )
 
 

@@ -1,6 +1,7 @@
-from blog.models import Category, Comment, Location, Post
 from django.contrib import admin  # type: ignore
 from django.utils.html import format_html  # type: ignore
+
+from blog.models import Category, Comment, Location, Post
 
 
 @admin.register(Category)

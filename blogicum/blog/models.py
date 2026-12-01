@@ -1,9 +1,10 @@
 """Модели приложения Блог."""
-from blog.constants import COMMENTS_CHAR_LIMIT
 from django.conf import settings  # type: ignore
 from django.db import models  # type: ignore
 from django.urls import reverse  # type: ignore
 from django.utils import timezone  # type: ignore
+
+from blog.constants import COMMENTS_CHAR_LIMIT
 
 
 class PostAbstractModel(models.Model):
